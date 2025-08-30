@@ -22,6 +22,8 @@ def create_table_from_arrays(numeric_headers, non_numeric_headers):
         if chooseHeader !="Select from dropdown":
             searchedText=st.text_input(f"enter the data from {chooseHeader}")
 
+    displayHeader = st.multiselect("Select headers:", all_headers, default=["Select from dropdown"], key="displayHeader")
+
     # 3.2 performs search and error handling
     if chooseHeader != "Select from dropdown":  
             # If user typed something, filter the DataFrame
@@ -56,7 +58,13 @@ def create_table_from_arrays(numeric_headers, non_numeric_headers):
         # Show results
     if not filtered_rows.empty:
         st.write("### Matching Rows:")
-        st.dataframe(filtered_rows)
+
+        #3.3 display the table based on user selected columns; 'displayHeader'-> stores the userer selected columns
+        if displayHeader and displayHeader != ["Select from dropdown"]:
+            st.dataframe(filtered_rows[displayHeader])
+        else:
+            st.dataframe(filtered_rows)
+
     else:
         st.warning("No match found!")
 
@@ -65,14 +73,29 @@ def create_table_from_arrays(numeric_headers, non_numeric_headers):
 def displayGraph():
     colx= st.selectbox("Select X axis", df.columns)
     coly= st.selectbox("Select Y axis", df.columns)
+    chart_type = st.radio("Select Chart Type", ["Bar", "Line"])
+
+    # category_col = st.selectbox("Select Category column (for multiple lines)", df.columns)
+    
+    # Dynamically get unique values for the selected category column
+    # category_options = df[category_col].unique().tolist()
+    # selected_categories = st.multiselect(
+    #     f"Select categories from '{category_col}'", 
+    #     category_options, 
+    #     default=category_options
+    # )
 
     if colx==coly:
         pie_data = df[colx].value_counts()
         st.write(f"Pie chart for **{colx}**")
         st.pyplot(pie_data.plot.pie(autopct="%1.1f%%").figure)
     else:
-        st.write(f"Bar chart for **{colx}** and **{coly}**")
-        st.bar_chart(data=df, x=colx, y=coly)
+        if chart_type == "Line":
+            st.write(f"Line chart for **{colx}** and **{coly}**")
+            st.line_chart(data=df, x=colx, y=coly)
+        else:
+            st.write(f"Bar chart for **{colx}** and **{coly}**")
+            st.bar_chart(data=df, x=colx, y=coly)
 
     
 #------------------------------------------------------------------
